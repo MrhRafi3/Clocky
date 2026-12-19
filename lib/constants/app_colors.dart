@@ -8,7 +8,7 @@ class AppColors {
   static const Color accentLightYellow = Color(0xFFFBE4A1);
   static const Color redAccent = Color(0xFFEE4E4E);
   static const Color textDark = Color(0xFF231F20);
-  static const Color textGrey = Color(0xFF9E9EAE);
+  static const Color textGrey = Color(0xFF68687A);
   static const Color shadowLight = Colors.white;
   static const Color shadowDark = Color(0xFFD1D5E0);
 }

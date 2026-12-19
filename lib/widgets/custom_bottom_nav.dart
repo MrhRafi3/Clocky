@@ -50,13 +50,13 @@ class _CustomBottomNavState extends State<CustomBottomNav>
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-    _slideAnimation = Tween<double>(
-        begin: widget.currentIndex.toDouble(),
-        end: widget.currentIndex.toDouble())
-        .animate(CurvedAnimation(
-      parent: _animController,
-      curve: Curves.easeOutBack,
-    ));
+    _slideAnimation =
+        Tween<double>(
+          begin: widget.currentIndex.toDouble(),
+          end: widget.currentIndex.toDouble(),
+        ).animate(
+          CurvedAnimation(parent: _animController, curve: Curves.easeOutBack),
+        );
   }
 
   @override
@@ -64,15 +64,13 @@ class _CustomBottomNavState extends State<CustomBottomNav>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.currentIndex != widget.currentIndex) {
       _lastIndex = oldWidget.currentIndex;
-      _slideAnimation = Tween<double>(
-          begin: _lastIndex.toDouble(),
-          end: widget.currentIndex.toDouble())
-          .animate(
-        CurvedAnimation(
-          parent: _animController,
-          curve: Curves.easeOutBack,
-        ),
-      );
+      _slideAnimation =
+          Tween<double>(
+            begin: _lastIndex.toDouble(),
+            end: widget.currentIndex.toDouble(),
+          ).animate(
+            CurvedAnimation(parent: _animController, curve: Curves.easeOutBack),
+          );
       _animController.forward(from: 0.0);
     }
   }
@@ -139,7 +137,9 @@ class _CustomBottomNavState extends State<CustomBottomNav>
                       animation: _slideAnimation,
                       builder: (context, child) {
                         final currentSlot = _slideAnimation.value;
-                        final leftPos = (currentSlot * slotWidth) + (slotWidth - pillWidth) / 2;
+                        final leftPos =
+                            (currentSlot * slotWidth) +
+                            (slotWidth - pillWidth) / 2;
 
                         return Positioned(
                           left: leftPos,
@@ -155,12 +155,16 @@ class _CustomBottomNavState extends State<CustomBottomNav>
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primaryDark.withValues(alpha: 0.38),
+                                  color: AppColors.primaryDark.withValues(
+                                    alpha: 0.38,
+                                  ),
                                   blurRadius: 14,
                                   offset: const Offset(0, 6),
                                 ),
                                 BoxShadow(
-                                  color: const Color(0xFFFFC444).withValues(alpha: 0.15),
+                                  color: const Color(
+                                    0xFFFFC444,
+                                  ).withValues(alpha: 0.15),
                                   blurRadius: 10,
                                   spreadRadius: 1,
                                 ),
@@ -194,40 +198,49 @@ class _CustomBottomNavState extends State<CustomBottomNav>
     return SizedBox(
       width: width,
       height: 76,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.lightImpact();
-            widget.onTap(itemIndex);
-          },
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-          child: Center(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 1.0, end: isSelected ? 1.18 : 1.0),
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.elasticOut,
-              builder: (context, scale, child) {
-                return Transform.scale(
-                  scale: scale,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    transitionBuilder: (child, anim) => FadeTransition(
-                      opacity: anim,
-                      child: child,
-                    ),
-                    child: Icon(
-                      isSelected ? item.activeIcon : item.inactiveIcon,
-                      key: ValueKey<bool>(isSelected),
-                      size: 25,
-                      color: isSelected
-                          ? const Color(0xFFFFC444)
-                          : const Color(0xFF352B3E),
-                    ),
-                  ),
-                );
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: item.label,
+        child: Tooltip(
+          message: item.label,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                HapticFeedback.lightImpact();
+                widget.onTap(itemIndex);
               },
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              child: Center(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(
+                    begin: 1.0,
+                    end: isSelected ? 1.18 : 1.0,
+                  ),
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.elasticOut,
+                  builder: (context, scale, child) {
+                    return Transform.scale(
+                      scale: scale,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        transitionBuilder: (child, anim) =>
+                            FadeTransition(opacity: anim, child: child),
+                        child: Icon(
+                          isSelected ? item.activeIcon : item.inactiveIcon,
+                          key: ValueKey<bool>(isSelected),
+                          size: 25,
+                          color: isSelected
+                              ? const Color(0xFFFFC444)
+                              : const Color(0xFF352B3E),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),

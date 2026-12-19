@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:alarm/alarm.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:timezone/data/latest_10y.dart' as tz;
 import 'constants/app_colors.dart';
+import 'services/alarm_service.dart';
+import 'views/home_screen.dart';
 import 'views/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // অ্যালার্ম ইনিশিয়ালাইজ করা
-  await Alarm.init();
+  tz.initializeTimeZones();
 
-  // অ্যান্ড্রয়েড ১৩+ এর জন্য নোটিফিকেশন পারমিশন চাওয়া (লক স্ক্রিনে আসার জন্য বাধ্যতামূলক)
-  await Permission.notification.request();
+  bool hasRingingAlarm = false;
+  if (AlarmService.isSupportedPlatform) {
+    try {
+      await AlarmService.init();
+      await AlarmService.requestPermissions();
+      hasRingingAlarm = await AlarmService.hasRingingAlarms();
+    } catch (e) {
+      debugPrint('Startup alarm initialization error: $e');
+    }
+  }
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -21,11 +29,13 @@ Future<void> main() async {
     ),
   );
 
-  runApp(const MyApp());
+  runApp(MyApp(skipSplash: hasRingingAlarm));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final bool skipSplash;
+
+  const MyApp({super.key, this.skipSplash = false});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +46,7 @@ class MyApp extends StatelessWidget {
         scaffoldBackgroundColor: AppColors.background,
         useMaterial3: true,
       ),
-      home: const SplashScreen(),
+      home: skipSplash ? const HomeScreen() : const SplashScreen(),
     );
   }
 }

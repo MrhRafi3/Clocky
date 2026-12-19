@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +15,9 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  Timer? _hapticStartTimer;
+  Timer? _hapticLockTimer;
+  Timer? _navTimer;
 
   // Animations
   late Animation<double> _scaleAnimation;
@@ -28,7 +32,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2600),
+      duration: const Duration(milliseconds: 1350),
     );
 
     // 1. Logo Elastic Pop
@@ -74,19 +78,19 @@ class _SplashScreenState extends State<SplashScreen>
     _controller.forward();
 
     // Subtle tactile clicks
-    Future.delayed(const Duration(milliseconds: 400), () {
-      HapticFeedback.mediumImpact();
+    _hapticStartTimer = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) HapticFeedback.mediumImpact();
     });
-    Future.delayed(const Duration(milliseconds: 1800), () {
-      HapticFeedback.lightImpact();
+    _hapticLockTimer = Timer(const Duration(milliseconds: 950), () {
+      if (mounted) HapticFeedback.lightImpact();
     });
 
     // Seamless fade route into HomeScreen
-    Future.delayed(const Duration(milliseconds: 3100), () {
+    _navTimer = Timer(const Duration(milliseconds: 1550), () {
       if (mounted) {
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
-            transitionDuration: const Duration(milliseconds: 700),
+            transitionDuration: const Duration(milliseconds: 500),
             pageBuilder: (_, _, _) => const HomeScreen(),
             transitionsBuilder: (_, animation, _, child) {
               return FadeTransition(opacity: animation, child: child);
@@ -99,6 +103,9 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
+    _hapticStartTimer?.cancel();
+    _hapticLockTimer?.cancel();
+    _navTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -132,8 +139,9 @@ class _SplashScreenState extends State<SplashScreen>
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: const Color(0xFFFFC444).withValues(
-                              alpha: (0.18 - (_pulseAnimation.value - 1.0) * 0.9)
-                                  .clamp(0.0, 0.18),
+                              alpha:
+                                  (0.18 - (_pulseAnimation.value - 1.0) * 0.9)
+                                      .clamp(0.0, 0.18),
                             ),
                           ),
                         ),
@@ -147,7 +155,9 @@ class _SplashScreenState extends State<SplashScreen>
                             color: AppColors.background,
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.shadowDark.withValues(alpha: 0.85),
+                                color: AppColors.shadowDark.withValues(
+                                  alpha: 0.85,
+                                ),
                                 offset: const Offset(10, 10),
                                 blurRadius: 22,
                               ),
@@ -264,10 +274,7 @@ class _AnimatedLogoPainter extends CustomPainter {
   final double spinAngle;
   final double sheenOffset;
 
-  _AnimatedLogoPainter({
-    required this.spinAngle,
-    required this.sheenOffset,
-  });
+  _AnimatedLogoPainter({required this.spinAngle, required this.sheenOffset});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -289,11 +296,7 @@ class _AnimatedLogoPainter extends CustomPainter {
     final dialBg = Paint()
       ..shader = RadialGradient(
         center: const Alignment(-0.25, -0.35),
-        colors: const [
-          Colors.white,
-          Color(0xFFF6F8FC),
-          Color(0xFFE5E9F2),
-        ],
+        colors: const [Colors.white, Color(0xFFF6F8FC), Color(0xFFE5E9F2)],
         stops: const [0.0, 0.65, 1.0],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius - 6, dialBg);

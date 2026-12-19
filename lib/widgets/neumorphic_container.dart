@@ -38,17 +38,17 @@ class NeumorphicContainer extends StatelessWidget {
           boxShadow: isInset
               ? []
               : [
-            const BoxShadow(
-              color: AppColors.shadowLight,
-              offset: Offset(-5, -5),
-              blurRadius: 10,
-            ),
-            BoxShadow(
-              color: AppColors.shadowDark.withValues(alpha: 0.6),
-              offset: const Offset(6, 6),
-              blurRadius: 12,
-            ),
-          ],
+                  const BoxShadow(
+                    color: AppColors.shadowLight,
+                    offset: Offset(-5, -5),
+                    blurRadius: 10,
+                  ),
+                  BoxShadow(
+                    color: AppColors.shadowDark.withValues(alpha: 0.6),
+                    offset: const Offset(6, 6),
+                    blurRadius: 12,
+                  ),
+                ],
         ),
         child: child,
       ),

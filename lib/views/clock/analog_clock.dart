@@ -50,11 +50,7 @@ class _ChronoMasterClockPainter extends CustomPainter {
     final dialBgPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(-0.2, -0.3),
-        colors: const [
-          Colors.white,
-          Color(0xFFF7F8FC),
-          Color(0xFFE6EAF2),
-        ],
+        colors: const [Colors.white, Color(0xFFF7F8FC), Color(0xFFE6EAF2)],
         stops: const [0.0, 0.65, 1.0],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius - 4, dialBgPaint);
@@ -153,7 +149,11 @@ class _ChronoMasterClockPainter extends CustomPainter {
         ..strokeWidth = width
         ..strokeCap = StrokeCap.round
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5);
-      canvas.drawLine(p1 + const Offset(4, 5), p2 + const Offset(4, 5), shadowPaint);
+      canvas.drawLine(
+        p1 + const Offset(4, 5),
+        p2 + const Offset(4, 5),
+        shadowPaint,
+      );
     }
 
     // ==========================================
@@ -161,7 +161,10 @@ class _ChronoMasterClockPainter extends CustomPainter {
     // ==========================================
     final hourLength = radius * 0.46;
     final hourP1 = center - Offset(12 * cos(hourAngle), 12 * sin(hourAngle));
-    final hourP2 = Offset(center.dx + hourLength * cos(hourAngle), center.dy + hourLength * sin(hourAngle));
+    final hourP2 = Offset(
+      center.dx + hourLength * cos(hourAngle),
+      center.dy + hourLength * sin(hourAngle),
+    );
 
     drawSoftShadow(hourP1, hourP2, 7.0);
 
@@ -177,7 +180,10 @@ class _ChronoMasterClockPainter extends CustomPainter {
     // Center spine highlight
     canvas.drawLine(
       center + Offset(5 * cos(hourAngle), 5 * sin(hourAngle)),
-      Offset(center.dx + (hourLength - 8) * cos(hourAngle), center.dy + (hourLength - 8) * sin(hourAngle)),
+      Offset(
+        center.dx + (hourLength - 8) * cos(hourAngle),
+        center.dy + (hourLength - 8) * sin(hourAngle),
+      ),
       Paint()
         ..color = Colors.white.withValues(alpha: 0.35)
         ..strokeWidth = 1.6
@@ -189,17 +195,16 @@ class _ChronoMasterClockPainter extends CustomPainter {
     // ==========================================
     final minLength = radius * 0.69;
     final minP1 = center - Offset(14 * cos(minAngle), 14 * sin(minAngle));
-    final minP2 = Offset(center.dx + minLength * cos(minAngle), center.dy + minLength * sin(minAngle));
+    final minP2 = Offset(
+      center.dx + minLength * cos(minAngle),
+      center.dy + minLength * sin(minAngle),
+    );
 
     drawSoftShadow(minP1, minP2, 5.0);
 
     final minPaint = Paint()
       ..shader = LinearGradient(
-        colors: const [
-          Color(0xFFFFDF7D),
-          Color(0xFFE59C0B),
-          Color(0xFFFFC033),
-        ],
+        colors: const [Color(0xFFFFDF7D), Color(0xFFE59C0B), Color(0xFFFFC033)],
       ).createShader(Rect.fromPoints(minP1, minP2))
       ..strokeWidth = 4.2
       ..strokeCap = StrokeCap.round;
@@ -210,8 +215,12 @@ class _ChronoMasterClockPainter extends CustomPainter {
     // ==========================================
     final secLength = radius * 0.80;
     final secTail = 24.0;
-    final secP1 = center - Offset(secTail * cos(secAngle), secTail * sin(secAngle));
-    final secP2 = Offset(center.dx + secLength * cos(secAngle), center.dy + secLength * sin(secAngle));
+    final secP1 =
+        center - Offset(secTail * cos(secAngle), secTail * sin(secAngle));
+    final secP2 = Offset(
+      center.dx + secLength * cos(secAngle),
+      center.dy + secLength * sin(secAngle),
+    );
 
     drawSoftShadow(secP1, secP2, 2.5);
 
@@ -226,7 +235,9 @@ class _ChronoMasterClockPainter extends CustomPainter {
     );
 
     // Counterbalance skeleton diamond/ring
-    final tailCircleCenter = center - Offset((secTail - 7) * cos(secAngle), (secTail - 7) * sin(secAngle));
+    final tailCircleCenter =
+        center -
+        Offset((secTail - 7) * cos(secAngle), (secTail - 7) * sin(secAngle));
     canvas.drawCircle(
       tailCircleCenter,
       4.2,
@@ -250,11 +261,9 @@ class _ChronoMasterClockPainter extends CustomPainter {
     _drawSapphireGlare(canvas, center, radius - 4);
   }
 
-  void _drawNumerals(Canvas canvas, Offset center, double radius) {
-    const numerals = {"12": -pi / 2, "3": 0.0, "6": pi / 2, "9": pi};
-
-    numerals.forEach((text, angle) {
-      final textPainter = TextPainter(
+  static final Map<String, TextPainter> _cachedNumeralPainters = {
+    for (final text in const ['12', '3', '6', '9'])
+      text: TextPainter(
         text: TextSpan(
           text: text,
           style: const TextStyle(
@@ -265,8 +274,14 @@ class _ChronoMasterClockPainter extends CustomPainter {
           ),
         ),
         textDirection: TextDirection.ltr,
-      )..layout();
+      )..layout(),
+  };
 
+  void _drawNumerals(Canvas canvas, Offset center, double radius) {
+    const numeralAngles = {'12': -pi / 2, '3': 0.0, '6': pi / 2, '9': pi};
+
+    numeralAngles.forEach((text, angle) {
+      final textPainter = _cachedNumeralPainters[text]!;
       final distance = radius - 21;
       final textCenter = Offset(
         center.dx + distance * cos(angle),
@@ -314,5 +329,6 @@ class _ChronoMasterClockPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ChronoMasterClockPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _ChronoMasterClockPainter oldDelegate) =>
+      oldDelegate.dateTime != dateTime;
 }

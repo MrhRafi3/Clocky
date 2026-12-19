@@ -31,7 +31,19 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+**/build/
 /coverage/
+
+# Native / Local Android
+android/local.properties
+android/.gradle
+**/android/.gradle/
+.cxx/
+**/.cxx/
+**/android/captures/
+android/key.properties
+*.keystore
+*.jks
 
 # Symbolication related
 app.*.symbols
